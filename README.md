@@ -1,58 +1,260 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# PickLight
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Smart warehouse picking system built with Laravel, Livewire, and Filament.
 
-## About Laravel
+## Overview
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+PickLight is a warehouse-assisted picking solution that guides packers through delivery note processing using RFID authentication, illuminated shelf slots, OLED displays, weight validation, DHL shipping labels, and Xentral ERP integration.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+The system is designed for multi-station warehouse environments where employees process delivery notes quickly and accurately with minimal manual input.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Features
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Warehouse Workstations
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+* RFID-based packer authentication
+* Station-specific kiosk interface
+* Delivery note scanning
+* Guided picking workflow
+* Weight validation before shipment
+* Session persistence and resume functionality
+* Automatic logout after inactivity
+* Event logging and activity tracking
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### Administration
 
-## Agentic Development
+* User management
+* RFID card management
+* Product management
+* Shelf and slot management
+* Station management
+* Printer management
+* Email recipient management
+* Delivery note monitoring
+* Event monitoring
+* Hardware diagnostics
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Hardware Integration
 
-```bash
-composer require laravel/boost --dev
+* WLED LED controllers (ESP32)
+* OLED display controllers (ESP32)
+* Scale controllers (ESP32)
+* Hardware testing console
 
-php artisan boost:install
+### External Integrations
+
+* Xentral ERP
+* DHL Shipping API
+* PrintNode
+* SMTP Email Notifications
+
+---
+
+## Technology Stack
+
+### Backend
+
+* PHP 8.3+
+* Laravel 13
+* MySQL
+
+### Frontend
+
+* Livewire 4
+* Blade
+* Tailwind CSS
+* Vite
+
+### Admin Panel
+
+* Filament 5
+
+---
+
+## Architecture
+
+```text
+Warehouse Worker
+        │
+        ▼
+ Station Tablet
+ (Livewire UI)
+        │
+        ├────────► ESP32 LED Controller
+        ├────────► ESP32 OLED Controller
+        └────────► ESP32 Scale Controller
+
+        │
+        ▼
+
+ Laravel Backend
+        │
+        ├────────► Xentral ERP
+        ├────────► DHL API
+        ├────────► PrintNode
+        └────────► SMTP
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## Main Workflow
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```text
+RFID Login
+    ↓
+Scan Delivery Note
+    ↓
+Load Delivery Note
+    ↓
+Illuminate Slots
+    ↓
+Pick Products
+    ↓
+Weight Validation
+    ↓
+Generate DHL Label
+    ↓
+Print Label
+    ↓
+Finalize in Xentral
+    ↓
+Complete
+```
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Installation
 
-## Security Vulnerabilities
+### Clone Repository
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+git clone <repository-url>
+cd picklight
+```
+
+### Install Dependencies
+
+```bash
+composer install
+npm install
+```
+
+### Environment
+
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+Configure database and external service credentials in `.env`.
+
+### Run Migrations
+
+```bash
+php artisan migrate
+```
+
+### Start Development Environment
+
+```bash
+php artisan serve
+
+npm run dev
+```
+
+---
+
+## Environment Variables
+
+### Xentral
+
+```env
+XENTRAL_BASE_URL=
+XENTRAL_API_KEY=
+```
+
+### DHL
+
+```env
+DHL_MODE=sandbox
+DHL_CLIENT_ID=
+DHL_CLIENT_SECRET=
+DHL_USERNAME=
+DHL_PASSWORD=
+DHL_BILLING_NUMBER=
+```
+
+### PrintNode
+
+```env
+PRINTNODE_API_KEY=
+```
+
+### Mail
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=
+MAIL_PORT=
+MAIL_USERNAME=
+MAIL_PASSWORD=
+MAIL_FROM_ADDRESS=
+```
+
+---
+
+## Project Structure
+
+```text
+app/
+├── Enums
+├── Models
+├── Livewire
+│   └── Station
+├── Services
+│   ├── PickLight
+│   ├── Xentral
+│   ├── Dhl
+│   └── PrintNode
+├── Filament
+│   ├── Resources
+│   └── Pages
+└── Warehouse
+```
+
+---
+
+## Current Status
+
+### Completed
+
+* User authentication
+* RFID authentication
+* Station sessions
+* Delivery note workflow
+* Event logging
+* Admin panel
+* Hardware abstraction layer
+* Hardware diagnostics
+* Delivery note management
+* Product management
+* Station management
+
+### In Progress
+
+* Xentral integration
+* DHL integration
+* PrintNode integration
+* ESP32 communication
+* Weight stability detection
+* Dashboard statistics
+
+---
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Private project developed for warehouse operations.
+
+All rights reserved.
